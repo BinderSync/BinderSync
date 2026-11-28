@@ -43,11 +43,12 @@ export function cardKey(cardId: string, rev: boolean): string {
  * binder pockets should use the low-res variant — full scans are ~10x the
  * bytes and make page grids crawl, especially on phones.
  */
-/** Set logos/symbols: tcgdex URLs are stored extension-less (append .webp);
- * pokemontcg.io fallbacks are complete .png URLs — use as-is. */
+/** Set logos/symbols: tcgdex asset URLs are stored extension-less and need
+ * .webp appended; every other host (pokemontcg.io, scrydex, our mirror)
+ * serves the stored URL as-is — scrydex 400s if an extension is added. */
 export function setImageUrl(url: string | null): string | null {
   if (!url) return null;
-  return /\.(png|webp|jpe?g)$/i.test(url) ? url : `${url}.webp`;
+  return url.includes("assets.tcgdex.net") && !/\.(png|webp|jpe?g)$/i.test(url) ? `${url}.webp` : url;
 }
 
 export function lowResCardImage(url: string | null): string | null {

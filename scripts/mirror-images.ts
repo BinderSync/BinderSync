@@ -103,11 +103,20 @@ async function main() {
     for (const kind of ["logoUrl", "symbolUrl"] as const) {
       const src = set[kind];
       if (!src || src.startsWith(PUBLIC_URL)) continue;
-      // tcgdex set assets are stored extension-less — fetch as .webp
-      const fetchUrl = /\.(webp|png|jpe?g)$/i.test(src) ? src : `${src}.webp`;
-      const ext = extOf(fetchUrl);
+      // tcgdex set assets are stored extension-less — fetch as .webp.
+      // Other extension-less hosts (e.g. images.scrydex.com) reject added
+      // extensions: fetch as-is and sniff the format from the bytes.
+      const bare = !/\.(webp|png|jpe?g)$/i.test(src);
+      const fetchUrl = bare && src.includes("assets.tcgdex.net") ? `${src}.webp` : src;
       const body = await download(fetchUrl);
       if (!body) continue;
+      const ext = /\.(webp|png|jpe?g)$/i.test(fetchUrl)
+        ? extOf(fetchUrl)
+        : body.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47]))
+          ? "png"
+          : body.subarray(6, 10).toString("ascii") === "JFIF"
+            ? "jpg"
+            : "webp";
       const key = `sets/${set.id}/${kind === "logoUrl" ? "logo" : "symbol"}.${ext}`;
       await upload(key, body, ext);
       data[kind] = `${PUBLIC_URL}/${key}`;
