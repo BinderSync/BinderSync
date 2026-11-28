@@ -20,7 +20,7 @@ jobs:
     # No-op until the DATABASE_URL secret is configured
     if: ${{ vars.INGEST_ENABLED == 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 350 # full catch-up ingests with details can exceed 2h
     permissions:
       actions: write # keepalive: lets the job re-enable its own schedule
       contents: read
