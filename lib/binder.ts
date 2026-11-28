@@ -52,8 +52,9 @@ export function setImageUrl(url: string | null): string | null {
 
 export function lowResCardImage(url: string | null): string | null {
   if (!url) return null;
-  // tcgdex: .../high.webp → .../low.webp; pokemontcg.io: ..._hires.png → ....png
-  return url.replace(/\/high\.webp$/, "/low.webp").replace(/_hires\.png$/, ".png");
+  // Our mirror & tcgdex: .../high.{ext} → .../low.{ext};
+  // pokemontcg.io: ..._hires.png → ....png
+  return url.replace(/\/high\.(webp|png|jpe?g)$/, "/low.$1").replace(/_hires\.png$/, ".png");
 }
 
 /** Base mode: cards as-is. Master mode: insert a synthetic reverse-holo row after each card that has one. */

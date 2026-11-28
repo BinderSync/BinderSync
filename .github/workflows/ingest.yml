@@ -21,6 +21,9 @@ jobs:
     if: ${{ vars.INGEST_ENABLED == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    permissions:
+      actions: write # keepalive: lets the job re-enable its own schedule
+      contents: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -40,3 +43,22 @@ jobs:
           if [ -n "${{ github.event.inputs.series }}" ]; then ARGS="$ARGS --series=${{ github.event.inputs.series }}"; fi
           if [ "${{ github.event.inputs.details || 'true' }}" = "true" ]; then ARGS="$ARGS --details"; fi
           npm run ingest -- $ARGS
+      - name: Mirror new images to R2
+        # Pulls any still-external card scans / set logos into our own
+        # bucket so outages at tcgdex/pokemontcg.io can't blank the site.
+        if: ${{ vars.MIRROR_ENABLED == 'true' }}
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          POKEMONTCG_API_KEY: ${{ secrets.POKEMONTCG_API_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: bindersync-images
+          R2_PUBLIC_URL: https://images.bindersync.com
+        run: npx tsx scripts/mirror-images.ts
+      - name: Keep schedule alive
+        # GitHub disables cron workflows after 60 days of repo inactivity
+        # (bit us Sept–Nov 2026); this refreshes the clock on every run.
+        uses: gautamkrishnar/keepalive-workflow@v2
+        with:
+          use_api: true
