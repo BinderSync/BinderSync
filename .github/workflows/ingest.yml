@@ -58,7 +58,12 @@ jobs:
         run: npx tsx scripts/mirror-images.ts
       - name: Keep schedule alive
         # GitHub disables cron workflows after 60 days of repo inactivity
-        # (bit us Sept–Nov 2026); this refreshes the clock on every run.
-        uses: gautamkrishnar/keepalive-workflow@v2
-        with:
-          use_api: true
+        # (bit us Sept–Nov 2026); re-enabling ourselves resets that clock.
+        if: ${{ always() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -sf -X PUT \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/ingest.yml/enable"
