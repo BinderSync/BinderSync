@@ -207,9 +207,11 @@ export function BinderClient({
   const coverW = singlePage ? pageW + 2 * coverPad : 2 * pageW + spine + 2 * coverPad;
   const coverH = pageH + 2 * coverPad;
   const coverHalf = Math.round(coverW / 2);
+  // Scale to the viewport: shrink to fit small windows, and grow (up to
+  // 1.4x) on large displays so the binder doesn't sit tiny on a monitor.
   const scale = Math.max(
     0.2,
-    Math.min(1, (vw - (singlePage ? 24 : 60)) / (coverW + (singlePage ? 4 : 130)), (vh - 240) / coverH)
+    Math.min(1.4, (vw - (singlePage ? 24 : 60)) / (coverW + (singlePage ? 4 : 130)), (vh - 240) / coverH)
   );
   const stageH = Math.round(coverH * scale);
 

@@ -91,7 +91,7 @@ export function SellSpread({
   const coverH = pageH + 2 * coverPad;
   const scale = Math.max(
     0.2,
-    Math.min(1, (vw - (singlePage ? 24 : 60)) / (coverW + (singlePage ? 4 : 130)), (vh - 280) / coverH)
+    Math.min(1.4, (vw - (singlePage ? 24 : 60)) / (coverW + (singlePage ? 4 : 130)), (vh - 280) / coverH)
   );
   const stageH = Math.round(coverH * scale);
 
